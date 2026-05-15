@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MXP Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--p:#a855f7;--g:#00ff41;--c:#00d4ff;--r:#ff4444;--y:#ffd700;--bg:#0a0a0a;--bg2:#111;--bg3:#1a1a1a;--border:rgba(255,255,255,0.08);--muted:#666;--text:#e0e0e0}
+html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Space Mono',monospace}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,255,65,0.012) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,65,0.012) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+
+.topbar{position:sticky;top:0;z-index:100;height:48px;background:rgba(10,10,10,0.97);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.logo{color:var(--p);font-size:12px;font-weight:700;letter-spacing:.1em}
+.logo b{color:#fff}
+.nav-links{display:flex;gap:16px}
+.nav-links a{color:var(--muted);font-size:10px;letter-spacing:.08em;text-decoration:none;text-transform:uppercase;transition:color .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--p)}
+.user-badge{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--g);box-shadow:0 0 6px var(--g);animation:blink 2s ease infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+.page{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:32px 24px}
+
+.hero{margin-bottom:32px}
+.hero-title{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.hero-name{font-size:28px;font-weight:700;color:#fff}
+.hero-name span{color:var(--p)}
+
+/* STATS GRID */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:32px}
+.stat{background:var(--bg2);border:1px solid var(--border);padding:16px;position:relative}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--p)}
+.stat-label{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.stat-value{font-size:22px;font-weight:700;color:#fff}
+.stat-value.pos{color:var(--g)}
+.stat-value.neg{color:var(--r)}
+.stat-sub{font-size:10px;color:var(--muted);margin-top:4px}
+
+/* UPLOAD ZONE */
+.upload-section{margin-bottom:32px}
+.upload-zone{border:2px dashed var(--border);padding:40px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;position:relative}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--p);background:rgba(168,85,247,0.04)}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-icon{font-size:32px;margin-bottom:12px;color:var(--muted)}
+.upload-text{font-size:12px;color:var(--muted)}
+.upload-text b{color:var(--p)}
+
+/* STATUS LINE */
+.status-line{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--muted);padding:8px 12px;background:rgba(0,0,0,0.3);border-left:2px solid var(--muted);margin-bottom:16px}
+.status-line.ok{color:var(--g);border-color:var(--g)}
+.status-line.err{color:var(--r);border-color:var(--r)}
+.status-line.loading{color:var(--c);border-color:var(--c)}
+
+/* TRADES TABLE */
+.trades-section{margin-top:32px}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-title{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.badge{font-size:9px;padding:3px 8px;border:1px solid var(--p);color:var(--p)}
+
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{text-align:left;padding:8px 12px;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border)}
+td{padding:8px 12px;border-bottom:1px solid rgba(255,255,255,0.04);color:var(--text)}
+tr:hover td{background:rgba(255,255,255,0.02)}
+.pos{color:var(--g)}
+.neg{color:var(--r)}
+
+/* BTN */
+.btn{background:var(--p);border:none;color:#fff;font-family:'Space Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:10px 20px;cursor:pointer;transition:background .2s}
+.btn:hover{background:#9333ea}
+.btn.outline{background:transparent;border:1px solid var(--p);color:var(--p)}
+.btn.outline:hover{background:var(--p);color:#fff}
+.btn.danger{background:transparent;border:1px solid var(--r);color:var(--r)}
+.btn.danger:hover{background:var(--r);color:#fff}
+
+.actions{display:flex;gap:8px;margin-top:16px}
+.empty{text-align:center;padding:60px;color:var(--muted);font-size:11px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">MXP <b>JOURNAL</b></div>
+  <div class="nav-links">
+    <a href="/journal" class="active">Journal</a>
+    <a href="/dashboard-ui">Dashboard</a>
+    <a href="/login">Compte</a>
+  </div>
+  <div class="user-badge"><span class="dot"></span><span id="userEmail">--</span></div>
+</div>
+
+<div class="page">
+  <div class="hero">
+    <div class="hero-title">Espace de travail</div>
+    <div class="hero-name">Trading <span>Journal</span></div>
+  </div>
+
+  <div class="status-line" id="statusLine">// Chargement...</div>
+
+  <!-- STATS -->
+  <div class="stats" id="statsGrid">
+    <div class="stat"><div class="stat-label">Total trades</div><div class="stat-value" id="statTrades">--</div></div>
+    <div class="stat"><div class="stat-label">P&L total</div><div class="stat-value" id="statPnl">--</div></div>
+    <div class="stat"><div class="stat-label">Win rate</div><div class="stat-value" id="statWin">--</div></div>
+    <div class="stat"><div class="stat-label">Meilleur trade</div><div class="stat-value pos" id="statBest">--</div></div>
+    <div class="stat"><div class="stat-label">Pire trade</div><div class="stat-value neg" id="statWorst">--</div></div>
+    <div class="stat"><div class="stat-label">Gain moyen</div><div class="stat-value pos" id="statAvgWin">--</div></div>
+  </div>
+
+  <!-- UPLOAD -->
+  <div class="upload-section">
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="fileInput" accept=".csv,.html,.htm" onchange="handleFile(this.files[0])">
+      <div class="upload-icon">↑</div>
+      <div class="upload-text">Glisse ton export MT5 ici<br><b>CSV ou HTML</b> — Fichier Historique MT5</div>
+    </div>
+  </div>
+
+  <!-- TRADES -->
+  <div class="trades-section">
+    <div class="section-header">
+      <div class="section-title">Historique des trades</div>
+      <span class="badge" id="tradeCount">0 trades</span>
+    </div>
+    <div id="tradesContainer"><div class="empty">// Importe ton historique MT5 pour commencer</div></div>
+    <div class="actions">
+      <button class="btn danger" onclick="resetJournal()">Réinitialiser</button>
+      <button class="btn outline" onclick="loadData()">Actualiser</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '';
+const token = localStorage.getItem('mxp_session_token');
+const headers = {'Content-Type':'application/json', 'Authorization': 'Bearer ' + (token||'')};
+
+function status(msg, type='') {
+  const el = document.getElementById('statusLine');
+  el.textContent = '// ' + msg;
+  el.className = 'status-line' + (type ? ' '+type : '');
+}
+
+async function loadData() {
+  status('Chargement du journal...', 'loading');
+  try {
+    const r = await fetch(API+'/api/journal/data', {headers});
+    const d = await r.json();
+    if (!d.has_data) {
+      status('Aucun journal — importe ton historique MT5', '');
+      document.getElementById('tradesContainer').innerHTML = '<div class="empty">// Importe ton historique MT5 pour commencer</div>';
+      return;
+    }
+    const s = d.stats || {};
+    document.getElementById('statTrades').textContent = s.total_trades || d.trades?.length || 0;
+    const pnl = s.total_pnl || 0;
+    const pnlEl = document.getElementById('statPnl');
+    pnlEl.textContent = (pnl >= 0 ? '+' : '') + pnl + ' $';
+    pnlEl.className = 'stat-value ' + (pnl >= 0 ? 'pos' : 'neg');
+    document.getElementById('statWin').textContent = (s.win_rate || 0) + '%';
+    document.getElementById('statBest').textContent = '+' + (s.best_trade || 0) + ' $';
+    document.getElementById('statWorst').textContent = (s.worst_trade || 0) + ' $';
+    document.getElementById('statAvgWin').textContent = '+' + (s.avg_win || 0) + ' $';
+    document.getElementById('tradeCount').textContent = (d.trades?.length || 0) + ' trades';
+    renderTrades(d.trades || []);
+    status('Journal chargé — ' + (d.trades?.length||0) + ' trades', 'ok');
+  } catch(e) {
+    status('Erreur: ' + e.message, 'err');
+  }
+}
+
+function renderTrades(trades) {
+  if (!trades.length) {
+    document.getElementById('tradesContainer').innerHTML = '<div class="empty">// Aucun trade trouvé</div>';
+    return;
+  }
+  const keys = Object.keys(trades[0]).slice(0, 8);
+  let html = '<table><thead><tr>' + keys.map(k=>'<th>'+k+'</th>').join('') + '</tr></thead><tbody>';
+  trades.slice(0, 100).forEach(t => {
+    html += '<tr>' + keys.map(k => {
+      const v = t[k] || '';
+      const cls = v.includes('-') && !isNaN(parseFloat(v)) ? 'neg' : (parseFloat(v) > 0 ? 'pos' : '');
+      return '<td class="'+cls+'">'+v+'</td>';
+    }).join('') + '</tr>';
+  });
+  html += '</tbody></table>';
+  if (trades.length > 100) html += '<div class="empty">// Affichage limité à 100 trades</div>';
+  document.getElementById('tradesContainer').innerHTML = html;
+}
+
+async function handleFile(file) {
+  if (!file) return;
+  status('Upload en cours...', 'loading');
+  const form = new FormData();
+  form.append('file', file);
+  try {
+    const r = await fetch(API+'/api/journal/upload', {method:'POST', headers:{'Authorization':'Bearer '+(token||'')}, body: form});
+    const d = await r.json();
+    if (d.ok) {
+      status(d.trades + ' trades importés avec succès', 'ok');
+      loadData();
+    } else {
+      status('Erreur: ' + (d.detail||'upload failed'), 'err');
+    }
+  } catch(e) {
+    status('Erreur upload: ' + e.message, 'err');
+  }
+}
+
+async function resetJournal() {
+  if (!confirm('Réinitialiser le journal ?')) return;
+  await fetch(API+'/api/journal/reset', {method:'DELETE', headers});
+  status('Journal réinitialisé', 'ok');
+  loadData();
+}
+
+// Init
+const user = JSON.parse(localStorage.getItem('mxp_user')||'{}');
+if (user.email) document.getElementById('userEmail').textContent = user.email;
+loadData();
+
+// Drag & drop
+const zone = document.getElementById('uploadZone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('drag'); handleFile(e.dataTransfer.files[0]); });
+</script>
+</body>
+</html>

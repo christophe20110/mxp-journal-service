@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MXP COPIER Elite</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--p:#a855f7;--g:#00ff41;--r:#ff4444;--c:#00d4ff;--bg:#0a0a0a;--bg2:#111;--bg3:#1a1a1a;--border:rgba(255,255,255,0.08);--muted:#666}
+html,body{height:100%;background:var(--bg);color:#e0e0e0;font-family:'Space Mono',monospace;overflow:hidden}
+body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(0,255,65,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,65,0.015) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;width:600px;height:600px;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(168,85,247,0.06),transparent 70%);pointer-events:none;z-index:0}
+.topbar{position:fixed;top:0;left:0;right:0;height:48px;background:rgba(10,10,10,.97);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.logo{color:var(--p);font-size:13px;font-weight:700;letter-spacing:.1em}.logo b{color:#fff}
+.live{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--g);box-shadow:0 0 6px var(--g);animation:blink 2s ease infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.wrap{position:relative;z-index:1;height:100vh;display:flex;align-items:center;justify-content:center;padding-top:48px}
+.card{width:100%;max-width:400px;background:var(--bg2);border:1px solid var(--border);border-top:2px solid var(--p);padding:32px;position:relative}
+.card::before,.card::after{content:'';position:absolute;width:12px;height:12px;border-color:var(--p);border-style:solid}
+.card::before{bottom:-1px;left:-1px;border-width:0 0 2px 2px}
+.card::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0}
+.card-title{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.card-name{font-size:20px;font-weight:700;color:#fff;margin-bottom:28px}.card-name span{color:var(--p)}
+.status{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--muted);margin-bottom:20px;padding:8px 12px;background:rgba(0,0,0,.3);border-left:2px solid var(--muted)}
+.status.ok{color:var(--g);border-color:var(--g)}.status.err{color:var(--r);border-color:var(--r)}.status.load{color:var(--c);border-color:var(--c)}
+.fg{margin-bottom:16px}
+label{display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+input{width:100%;background:var(--bg3);border:1px solid var(--border);color:#fff;font-family:'Space Mono',monospace;font-size:12px;padding:10px 12px;outline:none;transition:border-color .2s}
+input:focus{border-color:var(--p)}input::placeholder{color:#333}
+.btn{width:100%;background:var(--p);border:none;color:#fff;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:12px;cursor:pointer;transition:background .2s}
+.btn:hover{background:#9333ea}.btn:disabled{background:#333;color:var(--muted);cursor:not-allowed}
+.links{display:flex;justify-content:space-between;margin-top:16px;font-size:10px}
+.links a{color:var(--muted);text-decoration:none}.links a:hover{color:var(--p)}
+.sys{margin-top:24px;padding-top:16px;border-top:1px solid var(--border);font-size:9px;color:#333;display:flex;justify-content:space-between}
+</style></head><body>
+<div class="topbar"><div class="logo">MXP <b>COPIER</b> // ELITE</div><div class="live"><span class="dot"></span>SYSTEM ONLINE</div></div>
+<div class="wrap"><div class="card">
+<div class="card-title">Authentification requise</div>
+<div class="card-name">Acces <span>MXP Elite</span></div>
+<div class="status" id="st">// En attente d identifiants...</div>
+<form onsubmit="login(event)">
+<div class="fg"><label>Email</label><input type="email" id="em" placeholder="user@mxp-performance.shop" required></div>
+<div class="fg"><label>Mot de passe</label><input type="password" id="pw" placeholder="••••••••" required></div>
+<button class="btn" id="btn" type="submit">CONNEXION</button>
+</form>
+<div class="links"><a href="#">Mot de passe oublie</a><a href="#">Creer un compte</a></div>
+<div class="sys"><span>MXP v2.0 // AUTH CENTRAL</span><span id="t">--:--:--</span></div>
+</div></div>
+<script>
+setInterval(()=>{document.getElementById('t').textContent=new Date().toTimeString().split(' ')[0]},1000);
+async function login(e){
+  e.preventDefault();
+  const btn=document.getElementById('btn'),st=document.getElementById('st');
+  btn.disabled=true;btn.textContent='AUTHENTIFICATION...';
+  st.className='status load';st.textContent='// Connexion au serveur central...';
+  try{
+    const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('em').value,password:document.getElementById('pw').value})});
+    const d=await r.json();
+    if(r.ok&&d.ok){
+      localStorage.setItem('mxp_session_token',d.access_token);
+      localStorage.setItem('mxp_user',JSON.stringify(d.user||{}));
+      st.className='status ok';st.textContent='// Acces accorde — redirection...';
+      btn.textContent='ACCES ACCORDE';
+      setTimeout(()=>{window.location.href='/dashboard-ui'},800);
+    }else throw new Error(d.detail||'Identifiants incorrects');
+  }catch(err){
+    st.className='status err';st.textContent='// ERREUR: '+err.message;
+    btn.disabled=false;btn.textContent='REESSAYER';
+  }
+}
+const tk=localStorage.getItem('mxp_session_token');
+if(tk){fetch('/api/auth/me',{headers:{'Authorization':'Bearer '+tk}}).then(r=>{if(r.ok)window.location.href='/dashboard-ui'}).catch(()=>{})}
+</script></body></html>
